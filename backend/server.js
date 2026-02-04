@@ -33,6 +33,10 @@ app.get('/', async (req, res) => {
   res.json(findResult)
 })
 
+app.get('/health', (req, res) => {
+  res.send('PassOP Backend is running 🚀');
+});
+
 // Save a password
 app.post('/', async (req, res) => {
   try {

@@ -1,7 +1,7 @@
-# PassOP 🔐 – Password Manager
+# 🔐 PassOP – AI-Enhanced Password Manager
 
 PassOP is a full-stack MERN password manager application that allows users to add, edit, and delete credentials with persistent cloud storage.  
-This project demonstrates real-world frontend–backend integration, environment-based configuration, and production deployment.
+The project demonstrates real-world **frontend–backend integration**, **REST API development**, **AI/LLM integration**, and **cloud deployment**.
 
 ⚠️ **Demo project only — do not store real passwords.**
 
@@ -9,8 +9,8 @@ This project demonstrates real-world frontend–backend integration, environment
 
 ## 🌐 Live Application
 
-- **Frontend:** https://passop-password-manager-three.vercel.app  
-- **Backend:** https://passop-backend-6nlf.onrender.com  
+- **Frontend:** https://passop-password-manager-5uu0q545h-divyadabbara76-1271s-projects.vercel.app
+- **Backend:** https://passop-ai.onrender.com
 
 ---
 
@@ -25,8 +25,14 @@ This project demonstrates real-world frontend–backend integration, environment
 ### Backend
 - Node.js
 - Express.js
+- REST APIs
 - MongoDB Native Driver
 - CORS
+
+### AI / LLM
+- LLM API integration for password strength analysis
+- Prompt engineering and structured JSON responses
+- Graceful fallback handling for reliability
 
 ### Database
 - MongoDB Atlas (Cloud)
@@ -39,39 +45,42 @@ This project demonstrates real-world frontend–backend integration, environment
 
 ## ✨ Features
 
-- Add new passwords
-- Edit existing passwords
-- Delete passwords
+- Add, edit, and delete passwords
 - Persistent cloud-based storage
+- AI-powered password strength & security advisor
+- Structured AI feedback (strength, issues, suggestions)
 - Environment-variable-based configuration
 - Fully deployed frontend and backend
 
 ---
+
 
 ## 📁 Project Structure
 
 ```
 passop-password-manager/
 ├── backend/
-│   ├── server.js
-│   ├── package.json
-│   └── .env.example
+│ ├── server.js
+│ ├── routes/
+│ │ └── aiRoutes.js
+│ ├── package.json
+│ └── .env.example
 ├── frontend/
-│   ├── src/
-│   ├── package.json
-│   ├── vite.config.js
-│   └── .env.example
+│ ├── src/
+│ ├── package.json
+│ ├── vite.config.js
+│ └── .env.example
 ├── .gitignore
 └── README.md
-```
 
----
+```
 
 ## ⚙️ Environment Variables
 
 ### Backend (`backend/.env`)
 ```env
 MONGO_URI=your_mongodb_atlas_connection_string
+OPENAI_API_KEY=your_llm_api_key   # optional (used for AI feature)
 PORT=3000
 ```
 
@@ -117,6 +126,8 @@ http://localhost:5173
 
 - Add a password
 - Edit a password
+- Analyze password strength using AI advisor
+- Refresh the page and verify persistence
 - Delete a password
 - Refresh the page and verify persistence
 - Confirm data appears in MongoDB Atlas
@@ -126,11 +137,12 @@ http://localhost:5173
 ## 📚 What I Learned
 
 - Full-stack MERN application architecture
-- MongoDB Atlas integration and querying
+- Designing and consuming RESTful APIs
+- Integrating LLM-based AI features into backend services
+- Prompt engineering and structured AI responses
 - Secure handling of environment variables
 - Debugging real production issues
-- Deploying frontend and backend separately
-- Cloud deployment using Vercel and Render
+- Deploying frontend and backend separately on cloud platforms
 
 ---
 
