@@ -8,8 +8,13 @@ dotenv.config()
 const bodyparser = require('body-parser')
 app.use(bodyparser.json())
 
+
 const cors = require('cors')
 app.use(cors())
+
+const aiRoutes = require('./routes/aiRoutes');
+app.use('/api/ai', aiRoutes);
+
 
 
 // or as an es module:
@@ -22,8 +27,8 @@ const client = new MongoClient(process.env.MONGO_URI);
 const dbName = 'passwordManager';
 
 client.connect()
-.then(() => console.log('Connected to MongoDB Atlas'))
-.catch(err => console.error('MongoDB connection error:', err));
+  .then(() => console.log('Connected to MongoDB Atlas'))
+  .catch(err => console.error('MongoDB connection error:', err));
 
 // Get all the passwords
 app.get('/', async (req, res) => {

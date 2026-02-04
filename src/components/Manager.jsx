@@ -8,13 +8,16 @@ const Manager = () => {
   const passwordRef = useRef();
   const [form, setForm] = useState({ site: "", username: "", password: "" });
   const [passwordArray, setPasswordArray] = useState([]);
+  const [aiAnalysis, setAiAnalysis] = useState(null);
+  const [analyzing, setAnalyzing] = useState(false);
+
 
   const getPasswords = async () => {
     let req = await fetch(`${import.meta.env.VITE_API_URL}`);
     let passwords = await req.json()
     console.log(passwords)
     setPasswordArray(passwords);
-  
+
   }
 
   useEffect(() => {
@@ -49,41 +52,41 @@ const Manager = () => {
   };
 
   const savePassword = async () => {
-  if (
-    form.site.length > 3 &&
-    form.username.length > 3 &&
-    form.password.length > 3
-  ) {
+    if (
+      form.site.length > 3 &&
+      form.username.length > 3 &&
+      form.password.length > 3
+    ) {
 
-    // ✅ DELETE only if id exists (editing case)
-    if (form.id) {
+      // ✅ DELETE only if id exists (editing case)
+      if (form.id) {
+        await fetch(`${import.meta.env.VITE_API_URL}`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id: form.id }),
+        });
+      }
+
+      setPasswordArray([...passwordArray, { ...form, id: uuidv4() }]);
+
       await fetch(`${import.meta.env.VITE_API_URL}`, {
-        method: "DELETE",
+        method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: form.id }),
+        body: JSON.stringify({ ...form, id: uuidv4() }),
       });
+
+      setForm({ site: "", username: "", password: "" });
+
+      toast("Password saved!", {
+        position: "top-right",
+        autoClose: 5000,
+        theme: "light",
+        transition: "Bounce",
+      });
+    } else {
+      toast("Error: Password not saved");
     }
-
-    setPasswordArray([...passwordArray, { ...form, id: uuidv4() }]);
-
-    await fetch(`${import.meta.env.VITE_API_URL}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...form, id: uuidv4() }),
-    });
-
-    setForm({ site: "", username: "", password: "" });
-
-    toast("Password saved!", {
-      position: "top-right",
-      autoClose: 5000,
-      theme: "light",
-      transition: "Bounce",
-    });
-  } else {
-    toast("Error: Password not saved");
-  }
-};
+  };
 
   // const savePassword = async () => {
   //   if (form.id &&
@@ -130,8 +133,10 @@ const Manager = () => {
       //   "passwords",
       //   JSON.stringify(passwordArray.filter((item) => item.id !== id))
       // );
-       let res = await fetch(`${import.meta.env.VITE_API_URL}`, { method: "DELETE", headers: { "Content-Type": "application/json"}, 
-      body: JSON.stringify({id})})
+      let res = await fetch(`${import.meta.env.VITE_API_URL}`, {
+        method: "DELETE", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id })
+      })
     }
     toast("Password deleted successfully", {
       position: "top-right",
@@ -146,15 +151,44 @@ const Manager = () => {
     });
   };
 
-  const editPassword = (id) => {  
+  const editPassword = (id) => {
     console.log("Editing password with id", id);
-    setForm({...passwordArray.filter(i => i.id === id)[0], id: id});
+    setForm({ ...passwordArray.filter(i => i.id === id)[0], id: id });
     setPasswordArray(passwordArray.filter((item) => item.id !== id));
   };
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
+
+  const analyzePassword = async () => {
+    if (!form.password) {
+      toast.error("Please enter a password first");
+      return;
+    }
+
+    setAnalyzing(true);
+    setAiAnalysis(null);
+
+    try {
+      const response = await fetch(`http://localhost:3000/api/ai/analyze-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: form.password }),
+      });
+
+      const result = await response.json();
+      console.log("AI RESULT:", result);
+      setAiAnalysis(result);
+
+    } catch (error) {
+      console.error("AI Analysis error:", error);
+      toast.error("AI Analysis failed. Make sure backend has API Key.");
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
 
   return (
     <>
@@ -234,6 +268,49 @@ const Manager = () => {
             ></lord-icon>
             Save
           </button>
+        </div>
+
+        {/* AI Analysis Section */}
+        <div className="w-full max-w-4xl mx-auto mb-8 p-4 bg-green-50 rounded-lg border border-green-200">
+          <div className="flex flex-col gap-4">
+            <div className="flex justify-between items-center">
+              <h2 className="text-xl font-bold text-green-900">AI Security Advisor</h2>
+              <button
+                onClick={analyzePassword}
+                disabled={analyzing}
+                className="bg-blue-600 text-white px-4 py-1 rounded-full text-sm hover:bg-blue-700 disabled:bg-gray-400"
+              >
+                {analyzing ? "Analyzing..." : "Analyze Password"}
+              </button>
+            </div>
+
+            {aiAnalysis && (
+              <div className="bg-white p-4 rounded-md shadow-sm border border-gray-100">
+                <div className="flex items-center gap-2 mb-2">
+                  <span className="font-semibold">Strength:</span>
+                  <span className={`px-2 py-0.5 rounded text-sm font-bold ${aiAnalysis.strength === 'Strong' ? 'bg-green-100 text-green-700' :
+                    aiAnalysis.strength === 'Medium' ? 'bg-yellow-100 text-yellow-700' :
+                      'bg-red-100 text-red-700'
+                    }`}>
+                    {aiAnalysis.strength}
+                  </span>
+                </div>
+
+                <p className="text-gray-700 mb-2"><strong>Suggestion:</strong> {aiAnalysis.suggestion}</p>
+
+                {aiAnalysis.issues && aiAnalysis.issues.length > 0 && (
+                  <div>
+                    <span className="font-semibold text-sm text-gray-600">Issues:</span>
+                    <ul className="list-disc list-inside text-sm text-red-600 mt-1">
+                      {aiAnalysis.issues.map((issue, idx) => (
+                        <li key={idx}>{issue}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="passwords">
